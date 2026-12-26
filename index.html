@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="元序仓库 —— 整理、标注与归档可复用的设计素材、开发工具、文档模板、字体排版与音视频资源。">
+  <meta name="theme-color" content="#eaf2fb">
+  <title>元序仓库 · 有序可用的资源归档</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#archive">跳到资源目录</a>
+
+  <!-- 顶部玻璃导航：品牌 + 分类 + 仓库入口 -->
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="元序仓库 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="4" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="14" y="14" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
+            <circle cx="25" cy="25" r="3.4" fill="var(--color-accent)"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>元序仓库</strong>
+          <small class="mono">YUANXU ARCHIVE</small>
+        </span>
+      </a>
+
+      <nav class="cat-nav" aria-label="资源分类">
+        <ul class="cat-track" id="catNav"></ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="searchJump" type="button" aria-label="聚焦搜索框" title="搜索（快捷键 /）">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m15.8 15.8 4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="repo-link" id="headerRepo" href="https://github.com/search?q=yuanxu-archive&type=repositories" target="_blank" rel="noopener noreferrer">
+          <span>GitHub</span>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 首屏：非对称构成，左文案右索引面板 -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal" data-step="1">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span class="mono">OPEN RESOURCE INDEX</span>
+            <span class="eyebrow-sep" aria-hidden="true">/</span>
+            <span>VOL. 01 · 2026</span>
+          </p>
+          <h1 id="heroTitle" class="reveal" data-step="2">让好资源<br><em>各归其序。</em></h1>
+          <p class="hero-desc reveal" data-step="3">
+            元序仓库收拢可复用的设计素材、开发工具、文档模板与字体排版。
+            每份资源都经过整理、标注与编号，按类归档，打开即用。
+          </p>
+
+          <form class="search-panel glass reveal" data-step="4" role="search" id="searchForm">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.7"/>
+              <path d="m15.8 15.8 4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <label class="sr-only" for="searchInput">搜索资源</label>
+            <input id="searchInput" type="search" autocomplete="off" placeholder="搜索资源名称、格式或标签…">
+            <kbd class="mono" aria-hidden="true">/</kbd>
+          </form>
+
+          <div class="hero-actions reveal" data-step="5">
+            <a class="btn btn-primary" href="#archive">
+              浏览资源目录
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="btn btn-glass" type="button" id="openSubmit">
+              投递一份资源
+              <span aria-hidden="true">＋</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="hero-index glass reveal" data-step="3" aria-label="仓库概览">
+          <div class="index-top">
+            <span class="mono">INDEX / YX—2026</span>
+            <span class="index-live"><i aria-hidden="true"></i>持续整理中</span>
+          </div>
+          <div class="index-figure">
+            <span class="index-num latin" id="statTotal">00</span>
+            <span class="index-unit">份归档资源</span>
+          </div>
+          <div class="index-rule" aria-hidden="true"></div>
+          <dl class="index-metrics">
+            <div>
+              <dt>资源分类</dt>
+              <dd class="mono" id="statCats">05</dd>
+            </div>
+            <div>
+              <dt>本月新增</dt>
+              <dd class="mono" id="statNew">03</dd>
+            </div>
+            <div>
+              <dt>开放格式</dt>
+              <dd class="mono">SVG · MD · ZIP</dd>
+            </div>
+          </dl>
+          <!-- 柔光玻璃折射球：本页的视觉记忆点 -->
+          <div class="index-orb" aria-hidden="true">
+            <span class="orb-ring orb-ring-1"></span>
+            <span class="orb-ring orb-ring-2"></span>
+            <span class="orb-core"></span>
+          </div>
+          <p class="index-foot mono">LAST SYNC · <span id="statUpdated">2026.12</span></p>
+        </aside>
+      </div>
+
+      <div class="wrap ticker-wrap" aria-hidden="true">
+        <div class="ticker">
+          <span>DESIGN KIT</span><i></i><span>DEV TOOLS</span><i></i><span>DOC TEMPLATES</span><i></i>
+          <span>TYPE &amp; GLYPH</span><i></i><span>AUDIO / VIDEO</span><i></i><span>OPEN ARCHIVE</span><i></i>
+          <span>DESIGN KIT</span><i></i><span>DEV TOOLS</span><i></i><span>DOC TEMPLATES</span><i></i>
+          <span>TYPE &amp; GLYPH</span><i></i><span>AUDIO / VIDEO</span><i></i><span>OPEN ARCHIVE</span><i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- 资源目录 -->
+    <section class="archive" id="archive" aria-labelledby="archiveTitle">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow mono">01 / THE ARCHIVE</p>
+            <h2 id="archiveTitle">资源目录</h2>
+          </div>
+          <div class="archive-tools">
+            <label class="select-wrap" for="formatSelect">
+              <span class="sr-only">按格式筛选</span>
+              <select id="formatSelect">
+                <option value="all">全部格式</option>
+              </select>
+            </label>
+            <label class="select-wrap" for="sortSelect">
+              <span class="sr-only">排序方式</span>
+              <select id="sortSelect">
+                <option value="newest">按更新时间</option>
+                <option value="popular">按下载热度</option>
+                <option value="code">按归档编号</option>
+              </select>
+            </label>
+            <button class="toggle-btn" id="favToggle" type="button" aria-pressed="false">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 16.4s-6.2-3.9-6.2-8.1A3.5 3.5 0 0 1 10 6.1a3.5 3.5 0 0 1 6.2 2.2c0 4.2-6.2 8.1-6.2 8.1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+              仅看收藏
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-summary glass reveal" data-step="1">
+          <p class="filter-current" id="filterCurrent">全部分类</p>
+          <p class="filter-count mono" id="filterCount" aria-live="polite">00 ITEMS</p>
+        </div>
+        <div class="group-bar" id="groupBar" hidden></div>
+
+        <div class="card-grid" id="cardGrid" aria-live="polite"></div>
+
+        <div class="empty-state glass" id="emptyState" hidden>
+          <span class="empty-code mono">404 / NO MATCH</span>
+          <h3>没有找到对应资源</h3>
+          <p>试试更换关键词，或清空筛选条件回到全部归档。</p>
+          <button class="btn btn-glass" type="button" id="resetFilters">重置筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 归档原则：规则线列表，非等宽卡片 -->
+    <section class="principles" id="about" aria-labelledby="aboutTitle">
+      <div class="wrap principles-grid">
+        <div class="principles-intro reveal">
+          <p class="eyebrow mono">02 / THE METHOD</p>
+          <h2 id="aboutTitle">归档的<br>三条规矩</h2>
+          <p>仓库不追新鲜感，只保证每份资源在半年后依然能被准确找到、直接取用。</p>
+          <a class="text-link" id="footerRepo" href="https://github.com/search?q=yuanxu-archive&type=repositories" target="_blank" rel="noopener noreferrer">
+            在 GitHub 查看仓库 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <ol class="principle-list">
+          <li class="reveal" data-step="1">
+            <span class="principle-no mono">01</span>
+            <div>
+              <h3>统一编号</h3>
+              <p>以 YX—001 起的连续编号管理，引用、反馈与更新都对应同一条目。</p>
+            </div>
+          </li>
+          <li class="reveal" data-step="2">
+            <span class="principle-no mono">02</span>
+            <div>
+              <h3>标注格式与体积</h3>
+              <p>下载前就能看清文件类型、体积与许可范围，不给人 surprise。</p>
+            </div>
+          </li>
+          <li class="reveal" data-step="3">
+            <span class="principle-no mono">03</span>
+            <div>
+              <h3>开放可追溯</h3>
+              <p>所有资源随仓库公开托管，变更记录、文件路径与来源一目了然。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <strong>元序仓库</strong>
+        <span class="mono">YUANXU ARCHIVE · EST. 2026</span>
+      </div>
+      <p class="footer-note">按类归档，各取所需。</p>
+      <div class="footer-links">
+        <a class="footer-top mono" href="admin.html">管理后台</a>
+        <a class="footer-top mono" href="#top">BACK TO TOP ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 资源详情抽屉 -->
+  <div class="overlay" id="drawerOverlay" hidden>
+    <aside class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1">
+      <div class="drawer-head">
+        <span class="mono drawer-code" id="drawerCode">YX—000</span>
+        <button class="icon-btn" type="button" id="closeDrawer" aria-label="关闭详情">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- 投递资源弹窗 -->
+  <div class="overlay overlay-center" id="modalOverlay" hidden>
+    <form class="submit-modal" id="submitForm" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow mono">CONTRIBUTE</p>
+          <h3 id="modalTitle">投递一份资源</h3>
+        </div>
+        <button class="icon-btn" type="button" id="closeModal" aria-label="关闭投递表单">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-hint">静态站点下新条目暂存于本机浏览器；要正式收录，请将内容提交至仓库 Issue 或 Pull Request。</p>
+      <div class="form-grid">
+        <label>资源名称
+          <input name="title" type="text" required maxlength="40" placeholder="例如：极简图标系统">
+        </label>
+        <label>所属分类
+          <select name="category" id="submitCategory" required></select>
+        </label>
+        <label>文件格式
+          <input name="format" type="text" required maxlength="16" placeholder="例如：SVG">
+        </label>
+        <label>标签（逗号分隔）
+          <input name="tags" type="text" maxlength="60" placeholder="图标, 线性, 可编辑">
+        </label>
+        <label class="form-full">一句话说明
+          <textarea name="summary" rows="3" required maxlength="120" placeholder="说明这份资源解决什么问题、包含哪些内容"></textarea>
+        </label>
+      </div>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-glass" type="button" id="cancelSubmit">取消</button>
+        <button class="btn btn-primary" type="submit">暂存到本机</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="scripts/data.js"></script>
+  <script src="scripts/user-resources.js"></script>
+  <script src="scripts/hot-repos.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>

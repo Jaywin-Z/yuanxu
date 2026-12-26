@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#eaf2fb">
+  <title>管理后台 · 元序仓库</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#adminMain">跳到资料管理区</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="返回元序仓库首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="4" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="14" y="14" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
+            <circle cx="25" cy="25" r="3.4" fill="var(--color-accent)"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>元序仓库</strong>
+          <small class="mono">ADMIN CONSOLE</small>
+        </span>
+      </a>
+
+      <nav class="cat-nav" aria-label="后台分类">
+        <ul class="cat-track" id="adminCatNav"></ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-glass header-home" href="index.html">返回前台</a>
+        <span class="admin-identity mono" id="adminIdentity" hidden></span>
+        <button class="btn btn-glass" type="button" id="logoutBtn" hidden>退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page admin-main" id="adminMain">
+    <!-- 登录面板 -->
+    <section class="wrap login-section" id="loginSection" aria-labelledby="loginTitle">
+      <div class="login-card glass">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span class="mono">ADMIN ACCESS</span></p>
+        <h1 id="loginTitle">管理员登录</h1>
+        <p class="login-desc">后台不设前端密码。请使用 GitHub 个人访问令牌（需该仓库的写权限）登录，身份与权限由 GitHub 服务端校验。</p>
+
+        <form class="login-form" id="loginForm" novalidate>
+          <label>GitHub Personal Access Token
+            <input name="token" type="password" autocomplete="off" required placeholder="ghp_... 或 github_pat_...">
+          </label>
+          <div class="login-row">
+            <label>仓库所有者
+              <input name="owner" type="text" autocomplete="off" required placeholder="你的 GitHub 用户名">
+            </label>
+            <label>仓库名
+              <input name="repo" type="text" autocomplete="off" required placeholder="yuanxu-archive">
+            </label>
+          </div>
+          <p class="form-error" id="loginError" role="alert" hidden></p>
+          <div class="login-actions">
+            <button class="btn btn-primary" type="submit" id="loginSubmit">验证并进入后台</button>
+            <a class="btn btn-glass" href="index.html">先看看前台</a>
+          </div>
+        </form>
+
+        <ol class="login-steps">
+          <li><span class="mono">01</span> GitHub → 头像 → Settings → Developer settings → Personal access tokens → 生成仅授权本仓库的 Token（勾选 Contents 读写）。</li>
+          <li><span class="mono">02</span> 把 GitHub 用户名填到「仓库所有者」，仓库名保持 <code class="mono">yuanxu-archive</code>。</li>
+          <li><span class="mono">03</span> Token 仅保存在本次浏览器会话（sessionStorage），关闭标签页即清除，不写入仓库或日志。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 登录后的卡片管理区 -->
+    <div class="wrap admin-workspace" id="adminWorkspace" hidden>
+      <div class="admin-head reveal">
+        <div>
+          <p class="eyebrow mono">01 / RESOURCE CONSOLE</p>
+          <h1>资料卡片管理</h1>
+          <p class="admin-sub">上传、编辑与删除都以卡片形式呈现；提交即写入 GitHub 仓库，Pages 自动发布。</p>
+        </div>
+        <div class="admin-head-actions">
+          <button class="btn btn-primary" type="button" id="openUpload">
+            <span aria-hidden="true">＋</span> 上传资料
+          </button>
+        </div>
+      </div>
+
+      <dl class="admin-stats glass reveal" data-step="1">
+        <div><dt>资料总数</dt><dd class="mono" id="adminStatTotal">00</dd></div>
+        <div><dt>本地上传</dt><dd class="mono" id="adminStatLocal">00</dd></div>
+        <div><dt>热门仓库</dt><dd class="mono" id="adminStatHot">00</dd></div>
+        <div><dt>内置归档</dt><dd class="mono" id="adminStatBuiltin">00</dd></div>
+      </dl>
+
+      <div class="admin-tools reveal" data-step="2">
+        <div class="search-panel glass admin-search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m15.8 15.8 4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <label class="sr-only" for="adminSearch">搜索后台资料</label>
+          <input id="adminSearch" type="search" placeholder="搜索编号、名称或标签…">
+        </div>
+        <p class="filter-count mono" id="adminCount" aria-live="polite">00 CARDS</p>
+      </div>
+
+      <div class="admin-grid" id="adminGrid" aria-live="polite"></div>
+      <div class="empty-state glass" id="adminEmpty" hidden>
+        <span class="empty-code mono">NO CARDS</span>
+        <h3>没有匹配的资料卡片</h3>
+        <p>换个关键词，或点击右上角「上传资料」新增一条。</p>
+      </div>
+      <p class="admin-footnote mono" id="adminFootnote"></p>
+    </div>
+  </main>
+
+  <!-- 上传弹窗 -->
+  <div class="overlay overlay-center" id="uploadOverlay" hidden>
+    <form class="admin-modal glass" id="uploadForm" role="dialog" aria-modal="true" aria-labelledby="uploadTitle" tabindex="-1">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow mono">UPLOAD</p>
+          <h3 id="uploadTitle">上传资料</h3>
+        </div>
+        <button class="icon-btn" type="button" id="closeUpload" aria-label="关闭上传窗口">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-hint">文件将提交到仓库 <code class="mono">assets/&lt;分类&gt;/</code>，并生成卡片。单文件上限 20 MB。</p>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="uploadFiles" multiple hidden>
+        <span class="dropzone-icon" aria-hidden="true">↑</span>
+        <strong>点击选择文件，或拖放到这里</strong>
+        <span class="dropzone-hint mono" id="dropzoneHint">支持多选，一次提交多张卡片</span>
+      </div>
+
+      <div class="upload-filelist" id="uploadFileList" hidden></div>
+
+      <div class="upload-progress" id="uploadProgress" hidden>
+        <div class="progress-head">
+          <span id="progressLabel">准备上传…</span>
+          <span class="mono" id="progressPct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="form-grid">
+        <label>卡片标题（多文件时作为前缀）
+          <input name="title" type="text" maxlength="40" placeholder="留空则使用文件名">
+        </label>
+        <label>所属分类
+          <select name="category" id="uploadCategory" required></select>
+        </label>
+        <label class="form-full">一句话说明
+          <textarea name="summary" rows="2" maxlength="120" placeholder="说明这份资料包含什么、适用于什么场景"></textarea>
+        </label>
+        <label class="form-full">标签（逗号分隔）
+          <input name="tags" type="text" maxlength="60" placeholder="模板, 可编辑, 浅色">
+        </label>
+      </div>
+      <p class="form-error" id="uploadError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-glass" type="button" id="cancelUpload">取消</button>
+        <button class="btn btn-primary" type="submit" id="uploadSubmit">提交到仓库</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 编辑弹窗 -->
+  <div class="overlay overlay-center" id="editOverlay" hidden>
+    <form class="admin-modal glass" id="editForm" role="dialog" aria-modal="true" aria-labelledby="editTitle" tabindex="-1">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow mono" id="editCode">UP—001</p>
+          <h3 id="editTitle">编辑资料卡片</h3>
+        </div>
+        <button class="icon-btn" type="button" id="closeEdit" aria-label="关闭编辑窗口">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-hint">仅修改卡片信息，已上传的文件位置保持不变。</p>
+      <div class="form-grid">
+        <label>卡片标题
+          <input name="title" type="text" required maxlength="40">
+        </label>
+        <label>所属分类
+          <select name="category" id="editCategory" required></select>
+        </label>
+        <label class="form-full">一句话说明
+          <textarea name="summary" rows="3" required maxlength="120"></textarea>
+        </label>
+        <label class="form-full">标签（逗号分隔）
+          <input name="tags" type="text" maxlength="60">
+        </label>
+      </div>
+      <p class="form-error" id="editError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-glass" type="button" id="cancelEdit">取消</button>
+        <button class="btn btn-primary" type="submit">保存修改</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="overlay overlay-center" id="confirmOverlay" hidden>
+    <div class="admin-modal glass admin-confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" tabindex="-1">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow mono">DELETE</p>
+          <h3 id="confirmTitle">确认删除资料</h3>
+        </div>
+        <button class="icon-btn" type="button" id="closeConfirm" aria-label="关闭确认窗口">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-hint" id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="btn btn-glass" type="button" id="cancelDelete">取消</button>
+        <button class="btn btn-danger" type="button" id="confirmDelete">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="scripts/data.js"></script>
+  <script src="scripts/user-resources.js"></script>
+  <script src="scripts/hot-repos.js"></script>
+  <script src="scripts/admin-config.js"></script>
+  <script src="scripts/admin.js"></script>
+</body>
+</html>

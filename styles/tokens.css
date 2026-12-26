@@ -1,0 +1,89 @@
+/* ============================================================
+   元序仓库 · Design Tokens
+   方向：冰雾蓝白基底 + 柔光磨砂玻璃 + 极简档案排版
+   配色纪律：深海蓝主导 / 冰白雾面辅助 / 钴蓝唯一强调
+   ============================================================ */
+
+:root {
+  /* 语义色 —— 组件只引用语义别名，不写死色值 */
+  --color-bg: #eaf2fb;
+  --color-bg-deep: #dbe9f8;
+  --color-text: #0b2545;
+  --color-muted: #486884;
+  --color-faint: #6c89a6;
+  --color-accent: #0057d9;
+  --color-accent-hover: #0047b3;
+  --color-accent-ink: #ffffff;
+  --color-border: rgba(11, 37, 69, 0.11);
+  --color-border-strong: rgba(11, 37, 69, 0.2);
+  --color-glass: rgba(255, 255, 255, 0.56);
+  --color-glass-strong: rgba(255, 255, 255, 0.82);
+  --color-glass-tint: rgba(226, 240, 255, 0.48);
+  --color-glass-edge: rgba(255, 255, 255, 0.88);
+  --color-glow-a: rgba(122, 194, 255, 0.42);
+  --color-glow-b: rgba(179, 222, 255, 0.48);
+  --color-glow-c: rgba(255, 255, 255, 0.86);
+  --color-shadow: rgba(18, 66, 129, 0.12);
+  --color-shadow-deep: rgba(12, 54, 112, 0.18);
+  --color-success: #0a7a5c;
+  --color-danger: #b42318;
+
+  /* 字体 —— 展示字：思源宋体 + Cormorant Garamond；正文：思源黑体；元数据：IBM Plex Mono */
+  --font-display: "Noto Serif SC", "Cormorant Garamond", "Songti SC", "SimSun", serif;
+  --font-latin: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* 模块化字阶 1.25 */
+  --text-xs: 0.7031rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.375rem;
+  --text-3xl: clamp(2.75rem, 5.6vw, 4.25rem);
+  --text-display: clamp(3.375rem, 7.2vw, 6.5rem);
+
+  /* 行高与字距 */
+  --leading-body: 1.78;
+  --leading-tight: 1.08;
+  --tracking-tight: -0.03em;
+  --tracking-wide: 0.12em;
+  --tracking-body: 0.02em;
+
+  /* 间距梯度 4 / 8 / 16 / 24 / 40 / 64 / 96 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --space-7: 96px;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+
+  /* 玻璃材质：高光描边 + 柔光反射 + 环境色阴影 */
+  --glass-blur: blur(22px) saturate(150%);
+  --glass-border: 1px solid var(--color-glass-edge);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92),
+                     inset 0 -1px 0 rgba(122, 178, 236, 0.16);
+  --shadow-1: 0 2px 8px var(--color-shadow);
+  --shadow-2: 0 8px 28px var(--color-shadow);
+  --shadow-3: 0 24px 64px var(--color-shadow-deep);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+
+  /* 布局 */
+  --wrap: 1280px;
+  --nav-h: 76px;
+}

@@ -1,0 +1,39 @@
+name: Daily GitHub Hot Repos
+
+on:
+  schedule:
+    # 每天北京时间 09:00 推送 5 条（UTC 01:00）
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch 5 hot repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-hot-repos.mjs
+
+      - name: Commit changes if any
+        run: |
+          if git diff --quiet -- scripts/hot-repos.js; then
+            echo "No new hot repos."
+            exit 0
+          fi
+          git config user.name "yuanxu-hot-repos-bot"
+          git config user.email "yuanxu-hot-repos-bot@users.noreply.github.com"
+          git add scripts/hot-repos.js
+          git commit -m "chore: daily github hot repos"
+          git push
