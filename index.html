@@ -13,7 +13,7 @@
 
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/components.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#archive">跳到资源目录</a>
@@ -240,6 +240,20 @@
     </div>
   </footer>
 
+  <!-- 右侧实时时间（楷体） -->
+  <aside class="time-widget glass" id="timeWidget" aria-label="实时时间，可拖动和缩放" aria-live="off">
+    <div class="time-widget-inner" id="clockInner">
+      <span class="time-widget-date" id="clockDate">----年--月--日</span>
+      <strong class="time-widget-clock" id="clockTime">--:--:--</strong>
+      <span class="time-widget-week" id="clockWeek">星期-</span>
+      <div class="time-widget-controls">
+        <button type="button" data-clock-action="zoom-out" aria-label="缩小时间卡">−</button>
+        <button type="button" data-clock-action="reset" aria-label="复位时间卡">↺</button>
+        <button type="button" data-clock-action="zoom-in" aria-label="放大时间卡">＋</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- 资源详情抽屉 -->
   <div class="overlay" id="drawerOverlay" hidden>
     <aside class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1">
@@ -297,5 +311,6 @@
   <script src="scripts/user-resources.js"></script>
   <script src="scripts/hot-repos.js"></script>
   <script src="scripts/main.js"></script>
+  <script src="scripts/clock.js?v=3"></script>
 </body>
 </html>

@@ -848,6 +848,90 @@
 .footer-links { display: flex; align-items: center; gap: 24px; }
 .footer-top { font-size: var(--text-xs); letter-spacing: 0.12em; color: var(--color-accent); min-height: 44px; display: inline-flex; align-items: center; }
 
+/* 右侧常驻实时时间：楷体柔光玻璃卡，可拖动与缩放 */
+.time-widget {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  width: 150px;
+  padding: 16px 14px;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-kai);
+  color: var(--color-text);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+  transform-origin: center center;
+  transition: box-shadow var(--dur-fast) ease-out, scale var(--dur-base) var(--ease-out);
+}
+.time-widget:hover { box-shadow: var(--glass-highlight), var(--shadow-3); }
+.time-widget.dragging { cursor: grabbing; transition: none; }
+.time-widget::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  opacity: 0.45;
+  transform: translateX(-50%);
+}
+.time-widget-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.time-widget-date { font-size: 0.8125rem; color: var(--color-muted); letter-spacing: 0.04em; }
+.time-widget-clock { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.06em; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.time-widget-week { font-size: 0.8125rem; color: var(--color-accent); letter-spacing: 0.14em; }
+.time-widget-controls {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--glass-highlight), var(--shadow-2);
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) ease-out;
+}
+.time-widget:hover .time-widget-controls,
+.time-widget:focus-within .time-widget-controls { opacity: 1; pointer-events: auto; }
+.time-widget-controls button {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-accent);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--color-border);
+  transition: background var(--dur-fast) ease-out, transform var(--dur-fast) ease-out;
+}
+.time-widget-controls button::after { content: ""; position: absolute; inset: -5px; }
+.time-widget-controls button:hover { background: rgba(0, 87, 217, 0.12); transform: translateY(-1px); }
+@media (hover: none) {
+  .time-widget-controls { opacity: 1; pointer-events: auto; }
+}
+
 /* ---------- 抽屉 / 弹窗 ---------- */
 .overlay {
   position: fixed;
@@ -1120,4 +1204,24 @@
   .detail-drawer { padding: 20px 20px 32px; }
   .submit-modal { padding: 20px; }
   .drawer-facts { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1120px) {
+  .time-widget { right: 12px; width: 132px; padding: 14px 10px; }
+  .time-widget-clock { font-size: 1.25rem; }
+}
+@media (max-width: 640px) {
+  .time-widget {
+    top: auto;
+    bottom: 14px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+  }
+  .time-widget::before { display: none; }
+  .time-widget-inner { flex-direction: row; gap: 8px; }
+  .time-widget-clock { font-size: 1rem; }
+  .time-widget-date, .time-widget-week { font-size: 0.75rem; }
 }

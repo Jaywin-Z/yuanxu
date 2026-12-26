@@ -13,10 +13,10 @@
 
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/components.css">
-  <link rel="stylesheet" href="styles/admin.css">
+  <link rel="stylesheet" href="styles/components.css?v=2">
+  <link rel="stylesheet" href="styles/admin.css?v=2">
 </head>
-<body>
+<body class="admin-page">
   <a class="skip-link" href="#adminMain">跳到资料管理区</a>
 
   <header class="site-header">
@@ -125,6 +125,20 @@
       <p class="admin-footnote mono" id="adminFootnote"></p>
     </div>
   </main>
+
+  <!-- 右侧实时时间（楷体） -->
+  <aside class="time-widget glass" id="timeWidget" aria-label="实时时间，可拖动和缩放" aria-live="off">
+    <div class="time-widget-inner" id="clockInner">
+      <span class="time-widget-date" id="clockDate">----年--月--日</span>
+      <strong class="time-widget-clock" id="clockTime">--:--:--</strong>
+      <span class="time-widget-week" id="clockWeek">星期-</span>
+      <div class="time-widget-controls">
+        <button type="button" data-clock-action="zoom-out" aria-label="缩小时间卡">−</button>
+        <button type="button" data-clock-action="reset" aria-label="复位时间卡">↺</button>
+        <button type="button" data-clock-action="zoom-in" aria-label="放大时间卡">＋</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- 上传弹窗 -->
   <div class="overlay overlay-center" id="uploadOverlay" hidden>
@@ -241,5 +255,6 @@
   <script src="scripts/hot-repos.js"></script>
   <script src="scripts/admin-config.js"></script>
   <script src="scripts/admin.js"></script>
+  <script src="scripts/clock.js?v=3"></script>
 </body>
 </html>

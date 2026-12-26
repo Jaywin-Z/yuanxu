@@ -82,8 +82,28 @@
     }[ch]));
   }
 
+  function cloudCards() {
+    return (window.YUANXU_CLOUD_RESOURCES || []).map((row) => ({
+      code: "CL-" + String(row.id).padStart(3, "0"),
+      cloudId: row.id,
+      title: row.title,
+      category: row.category,
+      format: row.format || "FILE",
+      size: row.size || "—",
+      updated: String(row.created_at || "").slice(0, 10),
+      summary: row.summary || "",
+      tags: row.tags || [],
+      preview: "doc",
+      files: [{ name: row.title, size: row.size || "—" }],
+      note: "文件存储于云端，仅登录后可下载。",
+      source: "cloud",
+      storagePath: row.storage_path
+    }));
+  }
+
   function allResources() {
     return state.custom.concat(
+      cloudCards(),
       window.YUANXU_USER_RESOURCES || [],
       window.YUANXU_HOT_REPOS || [],
       window.YUANXU_RESOURCES
@@ -224,7 +244,7 @@
         <div class="card-meta">
           <span class="card-cat">${escapeHTML(categoryLabel(item.category))}</span>
           <span class="card-meta-right">
-            ${item.source === "local" ? '<span class="source-badge">已上传</span>' : item.source === "github" ? '<span class="source-badge">GitHub 热门</span>' : ""}
+            ${item.source === "cloud" ? '<span class="source-badge">云端文件</span>' : item.source === "local" ? '<span class="source-badge">已上传</span>' : item.source === "github" ? '<span class="source-badge">GitHub 热门</span>' : ""}
             <span class="format-badge">${escapeHTML(item.format)}</span>
           </span>
         </div>
@@ -298,12 +318,13 @@
     el.drawerCode.textContent = item.code;
     const sample = window.YUANXU_BUILD_SAMPLE(item.sampleKind, item.title, item.code);
     const isHot = item.source === "github";
+    const isCloud = item.source === "cloud";
     const link = isHot ? item.repoUrl : repoUrl(item.path);
-    const linkText = isHot ? link : item.path + "/";
+    const linkText = isCloud ? (item.storagePath || "云端存储") : isHot ? link : item.path + "/";
 
     el.drawerBody.innerHTML = `
       ${item.coverUrl ? `<img class="drawer-cover" src="${escapeHTML(item.coverUrl)}" alt="${escapeHTML(item.title)}">` : ""}
-      <span class="drawer-cat">${escapeHTML(categoryLabel(item.category))} · ${escapeHTML(item.format)}${isHot ? " · GitHub 热门" : ""}</span>
+      <span class="drawer-cat">${escapeHTML(categoryLabel(item.category))} · ${escapeHTML(item.format)}${isHot ? " · GitHub 热门" : isCloud ? " · 云端文件" : ""}</span>
       <h2 id="drawerTitle">${escapeHTML(item.title)}</h2>
       <p class="drawer-summary">${escapeHTML(item.summary)}</p>
       <div class="drawer-tags">${(item.tags || []).map((t) => `<span class="tag">${escapeHTML(t)}</span>`).join("")}</div>
@@ -315,17 +336,21 @@
       </dl>
       <p class="drawer-section-title">文件清单</p>
       <ul class="file-list">${item.files.map((f) => `<li><span>${escapeHTML(f.name)}</span><span>${escapeHTML(f.size)}</span></li>`).join("")}</ul>
-      <p class="drawer-section-title">${isHot ? "仓库地址" : "仓库路径"}</p>
+      <p class="drawer-section-title">${isCloud ? "云端存储" : isHot ? "仓库地址" : "仓库路径"}</p>
       <div class="path-box">
         <code id="drawerPath">${escapeHTML(linkText)}</code>
         <button class="path-copy" type="button" id="copyPath">复制</button>
       </div>
       <p class="drawer-note">${escapeHTML(item.note)}</p>
       <div class="drawer-actions">
-        ${item.downloadUrl
-          ? `<a class="btn btn-primary" href="${escapeHTML(item.downloadUrl)}" download="${escapeHTML(item.files[0].name)}">下载文件 ↓</a>`
-          : sample ? `<button class="btn btn-primary" type="button" id="downloadSample">下载示例文件</button>` : ""}
-        <a class="btn ${isHot ? "btn-primary" : "btn-glass"}" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">${isHot ? "打开 GitHub 仓库 ↗" : "前往 GitHub 获取 ↗"}</a>
+        ${isCloud
+          ? item.storagePath ? '<button class="btn btn-primary" type="button" id="cloudDownload">登录后下载文件 ↓</button>' : ""
+          : item.downloadUrl
+            ? `<a class="btn btn-primary" href="${escapeHTML(item.downloadUrl)}" download="${escapeHTML(item.files[0].name)}">下载文件 ↓</a>`
+            : sample ? '<button class="btn btn-primary" type="button" id="downloadSample">下载示例文件</button>' : ""}
+        ${isCloud
+          ? '<a class="btn btn-glass" href="admin.html">前往管理后台 ↗</a>'
+          : `<a class="btn ${isHot ? "btn-primary" : "btn-glass"}" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">${isHot ? "打开 GitHub 仓库 ↗" : "前往 GitHub 获取 ↗"}</a>`}
       </div>
     `;
 
@@ -333,8 +358,26 @@
     document.body.style.overflow = "hidden";
     $("#drawerOverlay .detail-drawer").focus();
 
-    $("#copyPath").addEventListener("click", () => copyText(linkText, isHot ? "仓库地址已复制" : "仓库路径已复制"));
-    if (!item.downloadUrl && sample) {
+    $("#copyPath").addEventListener("click", () => copyText(linkText, isCloud ? "云端路径已复制" : isHot ? "仓库地址已复制" : "仓库路径已复制"));
+    if (isCloud && item.storagePath) {
+      $("#cloudDownload").addEventListener("click", async () => {
+        const cloud = window.YUANXU_CLOUD;
+        if (!cloud) { showToast("云服务不可用"); return; }
+        const sess = await cloud.auth.getSession();
+        if (sess.error || !sess.data) {
+          showToast("请先在管理后台登录后再下载文件");
+          return;
+        }
+        const signed = await cloud.storage.createSignedUrl(item.storagePath, 600);
+        if (signed.error) { showToast("获取下载链接失败：" + signed.error.message); return; }
+        const a = document.createElement("a");
+        a.href = signed.data;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.click();
+      });
+    }
+    if (!isCloud && !item.downloadUrl && sample) {
       $("#downloadSample").addEventListener("click", () => {
         const blob = new Blob([sample.content], { type: sample.mime });
         const url = URL.createObjectURL(blob);
@@ -564,9 +607,21 @@
     targets.forEach((t) => io.observe(t));
   }
 
+  /* ---------- 云端资源读取 ---------- */
+  async function loadCloudResources() {
+    const cloud = window.YUANXU_CLOUD;
+    if (!cloud || !cloud.database) return;
+    const { data, error } = await cloud.database.from("resources")
+      .select("*").order("created_at", { ascending: false });
+    if (error || !data) return;
+    window.YUANXU_CLOUD_RESOURCES = data;
+    renderAll();
+  }
+
   /* ---------- 启动 ---------- */
   const repoLinks = [el.headerRepo, el.footerRepo];
   repoLinks.forEach((a) => { a.href = repoUrl(""); });
   renderAll();
   initReveal();
+  loadCloudResources();
 })();
